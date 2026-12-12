@@ -18,5 +18,9 @@ jobs:
       - uses: charmbracelet/vhs-action@v3
         with:
           path: demo.tape
-      - name: 画面の文字が記録と同じか
-        run: git diff --exit-code docs/golden.ascii
+      - name: 最後の画面だけを取り出す
+        run: |
+          # frames.ascii は打鍵ごとの全コマ。毎回ずれるので、最後のコマ（区切りの線の直前）だけ残す
+          awk '/^──/ { last = buf; buf = ""; next } { buf = buf $0 "\n" } END { printf "%s", last }' docs/frames.ascii > docs/golden.txt
+      - name: 最後の画面が記録と同じか
+        run: git diff --exit-code docs/golden.txt
