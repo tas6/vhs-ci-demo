@@ -1,6 +1,6 @@
 > todo add milk --due 2026-12-24
 > todo list
-1  milk  (期限: 2026-12-24)
+1  milk      (期限: 2026-12-24)
 >
 
 
