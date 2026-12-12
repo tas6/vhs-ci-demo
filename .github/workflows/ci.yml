@@ -1,0 +1,22 @@
+name: vhs-check
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 日本語のフォントを足す
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: tape の手前の準備
+        run: |
+          rm -f todo.txt
+          echo "$GITHUB_WORKSPACE" >> "$GITHUB_PATH"
+      - uses: charmbracelet/vhs-action@v3
+        with:
+          path: demo.tape
+      - name: 画面の文字が記録と同じか
+        run: git diff --exit-code docs/golden.ascii

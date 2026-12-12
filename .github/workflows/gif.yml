@@ -1,0 +1,30 @@
+name: vhs-gif
+on:
+  push:
+    branches: [main]
+    paths:
+      - demo.tape
+      - todo
+permissions:
+  contents: write
+jobs:
+  gif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 日本語のフォントを足す
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: tape の手前の準備
+        run: |
+          rm -f todo.txt
+          echo "$GITHUB_WORKSPACE" >> "$GITHUB_PATH"
+      - uses: charmbracelet/vhs-action@v3
+        with:
+          path: demo.tape
+      - uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: Update generated VHS GIF
+          commit_user_name: github-actions[bot]
+          commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          file_pattern: '*.gif'
