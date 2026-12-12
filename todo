@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+import sys, os
+DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "todo.txt")
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["add"]:
+        with open(DB, "a") as f:
+            f.write(" ".join(a[1:]) + "\n")
+    elif a[:1] == ["list"]:
+        if os.path.exists(DB):
+            for i, l in enumerate(open(DB), 1):
+                print(f"{i}  {l.rstrip()}")
+    else:
+        print("usage: todo add <text> | todo list")
+main()
