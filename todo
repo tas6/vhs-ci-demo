@@ -2,6 +2,16 @@
 import sys, os, datetime
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "todo.txt")
 USAGE = "usage: todo add <text> [--due YYYY-MM-DD] | todo list"
+def load():
+    # 期限のあるものを日付順に、期限なしは最後に（追加した順は保つ）
+    if not os.path.exists(DB):
+        return []
+    rows = [l.rstrip("\n").partition("\t") for l in open(DB)]
+    rows = [(text, due) for text, _, due in rows]
+    return sorted(rows, key=lambda r: (r[1] == "", r[1]))
+def fmt(i, text, due):
+    label = f"(期限: {due})" if due else ""
+    return f"{i}  {text:<8}  {label}".rstrip()
 def main():
     a = sys.argv[1:]
     if a[:1] == ["add"]:
@@ -17,10 +27,8 @@ def main():
         with open(DB, "a") as f:
             f.write((f"{text}\t{due}" if due else text) + "\n")
     elif a[:1] == ["list"]:
-        if os.path.exists(DB):
-            for i, l in enumerate(open(DB), 1):
-                text, _, due = l.rstrip("\n").partition("\t")
-                print(f"{i}  {text}" + (f"  (期限: {due})" if due else ""))
+        for i, (text, due) in enumerate(load(), 1):
+            print(fmt(i, text, due))
     else:
         print(USAGE)
 main()
