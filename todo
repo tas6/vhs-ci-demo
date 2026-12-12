@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-import sys, os
+import sys, os, datetime
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "todo.txt")
+USAGE = "usage: todo add <text> [--due YYYY-MM-DD] | todo list"
 def main():
     a = sys.argv[1:]
     if a[:1] == ["add"]:
+        words, due = a[1:], ""
+        if "--due" in words:
+            i = words.index("--due")
+            try:
+                due = datetime.datetime.strptime(words[i + 1], "%Y-%m-%d").date().isoformat()
+            except (IndexError, ValueError):
+                sys.exit(USAGE)
+            del words[i:i + 2]
+        text = " ".join(words)
         with open(DB, "a") as f:
-            f.write(" ".join(a[1:]) + "\n")
+            f.write((f"{text}\t{due}" if due else text) + "\n")
     elif a[:1] == ["list"]:
         if os.path.exists(DB):
             for i, l in enumerate(open(DB), 1):
-                print(f"{i}  {l.rstrip()}")
+                text, _, due = l.rstrip("\n").partition("\t")
+                print(f"{i}  {text}" + (f"  (期限: {due})" if due else ""))
     else:
-        print("usage: todo add <text> | todo list")
+        print(USAGE)
 main()
